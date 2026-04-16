@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bowen Revision Panic</title>
+<style>
+  :root {
+    --bg1: #0d1220;
+    --bg2: #182743;
+    --panel: rgba(10, 16, 30, 0.78);
+    --line: rgba(255,255,255,0.10);
+    --text: #edf5ff;
+    --muted: rgba(255,255,255,0.72);
+    --good: #8ff0b3;
+    --warn: #ffd77d;
+    --bad: #ff8f8f;
+    --accent: #7edfff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+      radial-gradient(circle at 18% 14%, rgba(126,223,255,0.12), transparent 22%),
+      radial-gradient(circle at 82% 10%, rgba(255,143,143,0.10), transparent 20%),
+      linear-gradient(180deg, var(--bg2), var(--bg1));
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+  }
+
+  .wrap {
+    width: min(1220px, 100vw);
+    padding: 18px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px 18px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.30);
+  }
+
+  .title { font-size: 30px; font-weight: 700; }
+  .subtitle { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 620px; line-height: 1.45; }
+
+  .hud {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .stat {
+    min-width: 112px;
+    text-align: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+  .value { margin-top: 4px; font-size: 22px; font-weight: 700; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 0.95fr 1.2fr 0.95fr;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.30);
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .section-copy {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .bowen-box {
+    height: 260px;
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.08), transparent 28%),
+      linear-gradient(180deg, rgba(126,223,255,0.10), rgba(255,143,143,0.08));
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .desk {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 18%;
+    height: 22px;
+    background: linear-gradient(180deg, #5f4c3b, #3a2e24);
+    border-radius: 10px;
+  }
+
+  .book {
+    position: absolute;
+    width: 70px;
+    height: 18px;
+    background: linear-gradient(180deg, #587dc9, #37548e);
+    border-radius: 6px;
+    opacity: 0.9;
+  }
+
+  .book.b1 { left: 18%; bottom: 28%; transform: rotate(-8deg); }
+  .book.b2 { right: 16%; bottom: 28%; transform: rotate(9deg); }
+  .book.b3 { right: 28%; bottom: 34%; width: 54px; background: linear-gradient(180deg, #9b6bd9, #68439d); }
+
+  .bowen {
+    position: absolute;
+    inset: 0;
+  }
+
+  .head {
+    position: absolute;
+    left: 50%; top: 23%; transform: translateX(-50%);
+    width: 38px; height: 38px; border: 5px solid var(--accent); border-radius: 50%;
+    box-shadow: 0 0 16px rgba(126,223,255,0.28);
+  }
+
+  .body {
+    position: absolute;
+    left: 50%; top: 39%; transform: translateX(-50%);
+    width: 0; height: 60px; border-left: 5px solid #eef7ff;
+  }
+
+  .arm, .leg {
+    position: absolute;
+    width: 5px; background: #eef7ff; border-radius: 999px; transform-origin: top center;
+  }
+
+  .arm.a1 { height: 46px; left: calc(50% - 2px); top: 42%; transform: rotate(58deg); }
+  .arm.a2 { height: 46px; left: calc(50% - 2px); top: 42%; transform: rotate(-68deg); }
+  .leg.l1 { height: 52px; left: calc(50% - 2px); top: 60%; transform: rotate(22deg); }
+  .leg.l2 { height: 52px; left: calc(50% - 2px); top: 60%; transform: rotate(-24deg); }
+
+  .stress {
+    position: absolute;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 34px;
+    letter-spacing: 8px;
+    color: var(--bad);
+    opacity: 0.85;
+  }
+
+  .module-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .module {
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    background: rgba(255,255,255,0.04);
+    padding: 12px 14px;
+  }
+
+  .module-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .module-name { font-weight: 700; }
+  .module-score { font-weight: 700; }
+  .module-sub { color: var(--muted); font-size: 13px; }
+
+  .bar {
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-top: 8px;
+  }
+
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .fill.low { background: linear-gradient(90deg, #ff8f8f, #ffb0b0); }
+  .fill.mid { background: linear-gradient(90deg, #ffd77d, #ffe7ac); }
+  .fill.high { background: linear-gradient(90deg, #8ff0b3, #c8ffd9); }
+
+  .scene {
+    min-height: 290px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    background: rgba(255,255,255,0.03);
+    padding: 16px;
+    line-height: 1.55;
+    font-size: 16px;
+  }
+
+  .choices {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .choice {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    color: var(--text);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  .choice:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255,255,255,0.16);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  button.action {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #0d1220;
+    background: linear-gradient(180deg, #a9edff, #7edfff);
+    box-shadow: 0 10px 24px rgba(126,223,255,0.22);
+  }
+
+  button.alt {
+    background: linear-gradient(180deg, #ffe59b, #ffd77d);
+    box-shadow: 0 10px 24px rgba(255,215,125,0.18);
+  }
+
+  button.ghost {
+    color: var(--text);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: none;
+  }
+
+  .log, .ending {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    line-height: 1.5;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .ending.good { color: var(--good); }
+  .ending.ok { color: var(--warn); }
+  .ending.bad { color: var(--bad); }
+
+  .tip-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .tip {
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1000px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="panel">
+      <div class="title">Bowen Revision Panic</div>
+      <div class="subtitle">Bowen is revising for MEDC0010, MEDC0012, MEDC0013, and MEDC0011, but he is struggling badly. Most runs collapse into ~40% territory unless you manage energy, focus, and panic better than average.</div>
+    </div>
+    <div class="hud panel">
+      <div class="stat"><div class="label">Day</div><div class="value" id="dayValue">1</div></div>
+      <div class="stat"><div class="label">Energy</div><div class="value" id="energyValue">70</div></div>
+      <div class="stat"><div class="label">Focus</div><div class="value" id="focusValue">50</div></div>
+      <div class="stat"><div class="label">Stress</div><div class="value" id="stressValue">55</div></div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="card">
+      <div class="section-title">Bowen</div>
+      <div class="section-copy">He is trying. The problem is that trying and revising well are not always the same thing.</div>
+      <div class="bowen-box">
+        <div class="stress" id="stressMarks">!!!</div>
+        <div class="bowen">
+          <div class="head"></div>
+          <div class="body"></div>
+          <div class="arm a1"></div>
+          <div class="arm a2"></div>
+          <div class="leg l1"></div>
+          <div class="leg l2"></div>
+        </div>
+        <div class="desk"></div>
+        <div class="book b1"></div>
+        <div class="book b2"></div>
+        <div class="book b3"></div>
+      </div>
+
+      <div class="actions">
+        <button class="action" id="restartBtn">Restart Run</button>
+        <button class="action alt" id="tipBtn">Revision Tip</button>
+        <button class="action ghost" id="cramBtn">Emergency Cram</button>
+      </div>
+
+      <div class="log" id="logBox">Bowen has opened six tabs, three PDFs, and one unrelated video. The vibes are academically dangerous.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" id="sceneTitle">Day 1 — Revision begins badly</div>
+      <div class="scene" id="sceneText"></div>
+      <div class="choices" id="choices"></div>
+      <div class="ending" id="endingBox" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Exam readiness</div>
+      <div class="section-copy">Average gameplay ends around 40% in each exam. The game is supposed to feel unfair until you stop making emotionally satisfying but academically stupid decisions.</div>
+      <div class="module-list" id="moduleList"></div>
+
+      <div class="section-title" style="margin-top:16px;">Survival principles</div>
+      <div class="tip-list">
+        <div class="tip">Low energy makes almost every study choice inefficient.</div>
+        <div class="tip">High stress ruins retention, even when Bowen feels “busy.”</div>
+        <div class="tip">Short disciplined study beats decorative panic.</div>
+        <div class="tip">The hard part is refusing bad impulses, not finding perfect resources.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const dayEl = document.getElementById('dayValue');
+const energyEl = document.getElementById('energyValue');
+const focusEl = document.getElementById('focusValue');
+const stressEl = document.getElementById('stressValue');
+const stressMarksEl = document.getElementById('stressMarks');
+const sceneTitleEl = document.getElementById('sceneTitle');
+const sceneTextEl = document.getElementById('sceneText');
+const choicesEl = document.getElementById('choices');
+const endingBoxEl = document.getElementById('endingBox');
+const moduleListEl = document.getElementById('moduleList');
+const logBoxEl = document.getElementById('logBox');
+const restartBtn = document.getElementById('restartBtn');
+const tipBtn = document.getElementById('tipBtn');
+const cramBtn = document.getElementById('cramBtn');
+
+const initialState = () => ({
+  day: 1,
+  energy: 70,
+  focus: 50,
+  stress: 55,
+  modules: {
+    MEDC0010: 18,
+    MEDC0012: 21,
+    MEDC0013: 17,
+    MEDC0011: 19
+  },
+  examIndex: 0,
+  ended: false
+});
+
+let game = initialState();
+
+const moduleDescriptions = {
+  MEDC0010: 'You keep telling yourself this is manageable. The evidence does not agree.',
+  MEDC0012: 'There are too many things you almost understand.',
+  MEDC0013: 'Every lecture title sounds fine until the details begin attacking.',
+  MEDC0011: 'It looked okay a week ago. That was false comfort.'
+};
+
+const dayEvents = [
+  {
+    title: 'Day 1 — Revision begins badly',
+    text: 'Bowen opens the notes for all four modules at once because “seeing everything together helps.” It does not help. He is already overwhelmed and somehow still considering reorganising his folders instead of actually studying.',
+    choices: [
+      {
+        text: 'Pick one module, do a strict 45-minute block, then short active recall.',
+        effects: { energy: -10, focus: +14, stress: -4, MEDC0010: +8, MEDC0012: +3, MEDC0013: +3, MEDC0011: +3 },
+        log: 'Boring but effective. Bowen hates that this works.'
+      },
+      {
+        text: 'Reorganise all notes for three hours to “set up properly.”',
+        effects: { energy: -12, focus: -6, stress: +7, MEDC0010: +1, MEDC0012: +1, MEDC0013: +1, MEDC0011: +1 },
+        log: 'The folders are beautiful. Bowen remains underprepared.'
+      },
+      {
+        text: 'Watch summary videos at 1.75x speed and pretend that counts as mastery.',
+        effects: { energy: -6, focus: -2, stress: +3, MEDC0010: +3, MEDC0012: +3, MEDC0013: +2, MEDC0011: +2 },
+        log: 'He now recognises many terms without being able to use them.'
+      }
+    ]
+  },
+  {
+    title: 'Day 2 — Bowen panics about time',
+    text: 'Bowen realises the exams are not symbolic. They are real, scheduled, and increasingly near. He considers either locking in properly or surrendering to dramatic despair and snacks.',
+    choices: [
+      {
+        text: 'Do timed MCQs, mark weak areas, then patch them immediately.',
+        effects: { energy: -14, focus: +16, stress: +2, MEDC0010: +7, MEDC0012: +7, MEDC0013: +6, MEDC0011: +6 },
+        log: 'Painful but diagnostic. Bowen now knows what is actually wrong.'
+      },
+      {
+        text: 'Reread highlighted notes because they feel safe.',
+        effects: { energy: -8, focus: +2, stress: -1, MEDC0010: +3, MEDC0012: +2, MEDC0013: +2, MEDC0011: +2 },
+        log: 'Comfortable revision. Tragically low yield.'
+      },
+      {
+        text: 'Complain to friends for two hours, then attempt a heroic all-nighter.',
+        effects: { energy: -24, focus: -10, stress: +14, MEDC0010: +2, MEDC0012: +1, MEDC0013: +1, MEDC0011: +1 },
+        log: 'Strong emotions. Weak revision.'
+      }
+    ]
+  },
+  {
+    title: 'Day 3 — Cognitive collapse or recovery',
+    text: 'Bowen can feel his attention span decaying. Everything now depends on whether he protects the basics or keeps chasing the feeling of productivity instead of the real thing.',
+    choices: [
+      {
+        text: 'Sleep properly, exercise briefly, then do two focused recall blocks.',
+        effects: { energy: +18, focus: +12, stress: -10, MEDC0010: +6, MEDC0012: +5, MEDC0013: +5, MEDC0011: +5 },
+        log: 'Annoyingly mature decision. It rescues the run.'
+      },
+      {
+        text: 'Keep grinding with caffeine and zero structure.',
+        effects: { energy: -18, focus: -6, stress: +10, MEDC0010: +4, MEDC0012: +3, MEDC0013: +3, MEDC0011: +3 },
+        log: 'Bowen is moving fast and learning slowly.'
+      },
+      {
+        text: 'Spend the evening making the perfect revision timetable instead of revising.',
+        effects: { energy: -4, focus: -3, stress: +5, MEDC0010: +0, MEDC0012: +0, MEDC0013: +0, MEDC0011: +0 },
+        log: 'The schedule is excellent. Bowen is not.'
+      }
+    ]
+  },
+  {
+    title: 'Day 4 — Final push',
+    text: 'This is the last serious day before the exams. Bowen feels the urge to touch everything and therefore master nothing. He needs a plan that is ruthless, not comforting.',
+    choices: [
+      {
+        text: 'Target only the worst topics and do exam-style retrieval until it hurts.',
+        effects: { energy: -16, focus: +14, stress: +4, MEDC0010: +9, MEDC0012: +9, MEDC0013: +9, MEDC0011: +9 },
+        log: 'Brutal but correct. Weaknesses finally improve.'
+      },
+      {
+        text: 'Skim everything once more to feel broadly prepared.',
+        effects: { energy: -10, focus: +2, stress: +1, MEDC0010: +4, MEDC0012: +4, MEDC0013: +4, MEDC0011: +4 },
+        log: 'Broad familiarity. Limited depth. Dangerous illusion.'
+      },
+      {
+        text: 'Give up and rely on “exam intuition.”',
+        effects: { energy: +4, focus: -12, stress: +12, MEDC0010: +0, MEDC0012: +0, MEDC0013: +0, MEDC0011: +0 },
+        log: 'Bowen has confused serenity with surrender.'
+      }
+    ]
+  }
+];
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function getFillClass(score) {
+  if (score < 45) return 'low';
+  if (score < 65) return 'mid';
+  return 'high';
+}
+
+function renderModules() {
+  moduleListEl.innerHTML = '';
+  Object.entries(game.modules).forEach(([name, score]) => {
+    const div = document.createElement('div');
+    div.className = 'module';
+    div.innerHTML = `
+      <div class="module-top">
+        <div>
+          <div class="module-name">${name}</div>
+          <div class="module-sub">${moduleDescriptions[name]}</div>
+        </div>
+        <div class="module-score">${Math.round(score)}%</div>
+      </div>
+      <div class="bar"><div class="fill ${getFillClass(score)}" style="width:${score}%"></div></div>
+    `;
+    moduleListEl.appendChild(div);
+  });
+}
+
+function renderVitals() {
+  dayEl.textContent = game.day;
+  energyEl.textContent = Math.round(game.energy);
+  focusEl.textContent = Math.round(game.focus);
+  stressEl.textContent = Math.round(game.stress);
+
+  if (game.stress >= 75) stressMarksEl.textContent = '!!!!!';
+  else if (game.stress >= 55) stressMarksEl.textContent = '!!!';
+  else if (game.stress >= 35) stressMarksEl.textContent = '!!';
+  else stressMarksEl.textContent = '!';
+}
+
+function setLog(text) {
+  logBoxEl.textContent = text;
+}
+
+function applyEffects(effects) {
+  game.energy = clamp(game.energy + (effects.energy || 0), 0, 100);
+  game.focus = clamp(game.focus + (effects.focus || 0), 0, 100);
+  game.stress = clamp(game.stress + (effects.stress || 0), 0, 100);
+
+  Object.keys(game.modules).forEach(mod => {
+    const delta = effects[mod] || 0;
+    let modifier = 1;
+
+    if (game.focus >= 70) modifier += 0.18;
+    if (game.energy <= 25) modifier -= 0.18;
+    if (game.stress >= 75) modifier -= 0.20;
+    if (game.stress <= 30) modifier += 0.08;
+
+    game.modules[mod] = clamp(game.modules[mod] + delta * modifier, 0, 100);
+  });
+}
+
+function renderScene() {
+  if (game.ended) return;
+  const event = dayEvents[game.examIndex];
+  sceneTitleEl.textContent = event.title;
+  sceneTextEl.textContent = event.text;
+  choicesEl.innerHTML = '';
+  endingBoxEl.style.display = 'none';
+
+  event.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = choice.text;
+    btn.addEventListener('click', () => {
+      applyEffects(choice.effects);
+      setLog(choice.log);
+      game.day += 1;
+      game.examIndex += 1;
+      renderVitals();
+      renderModules();
+
+      if (game.examIndex >= dayEvents.length) finishGame();
+      else renderScene();
+    });
+    choicesEl.appendChild(btn);
+  });
+}
+
+function averageScore() {
+  const vals = Object.values(game.modules);
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+function finishGame() {
+  game.ended = true;
+  choicesEl.innerHTML = '';
+  endingBoxEl.style.display = 'block';
+
+  const avg = averageScore();
+  const scores = Object.entries(game.modules).map(([m, s]) => `${m}: ${Math.round(s)}%`).join(' • ');
+
+  let cls = 'bad';
+  let text = `Bowen sits the exams. Results: ${scores}. Average: ${Math.round(avg)}%. `;
+
+  if (avg >= 65) {
+    cls = 'good';
+    text += 'This is a shockingly strong rescue run. Bowen finally studied like marks were connected to methods.';
+  } else if (avg >= 50) {
+    cls = 'ok';
+    text += 'He survives respectably. Not dominant, but no longer trapped in the 40% pit.';
+  } else {
+    cls = 'bad';
+    text += 'This is the standard bad ending. Bowen stayed busy, not effective. The game is hard because his instincts are unreliable.';
+  }
+
+  endingBoxEl.className = 'ending ' + cls;
+  endingBoxEl.textContent = text;
+
+  setLog(avg >= 50 ? 'Bowen escaped pure collapse.' : 'Bowen has once again confused panic with preparation.');
+}
+
+function restartGame() {
+  game = initialState();
+  renderVitals();
+  renderModules();
+  renderScene();
+  endingBoxEl.style.display = 'none';
+  setLog('Bowen has reopened the notes. History may repeat itself.');
+}
+
+function randomTip() {
+  const tips = [
+    'Tip: doing questions badly is still better than rereading passively forever.',
+    'Tip: one focused hour with retrieval beats three vague hours of “revision mode.”',
+    'Tip: if stress is high and sleep is low, Bowen is basically sabotaging retention.',
+    'Tip: broad skimming feels productive because it hides weakness instead of fixing it.'
+  ];
+  setLog(tips[Math.floor(Math.random() * tips.length)]);
+}
+
+function emergencyCram() {
+  if (game.ended) return;
+  game.energy = clamp(game.energy - 14, 0, 100);
+  game.focus = clamp(game.focus - 6, 0, 100);
+  game.stress = clamp(game.stress + 12, 0, 100);
+
+  Object.keys(game.modules).forEach(mod => {
+    game.modules[mod] = clamp(game.modules[mod] + 4, 0, 100);
+  });
+
+  renderVitals();
+  renderModules();
+  setLog('Emergency cramming gives a small bump, but Bowen is now mentally smoking. High-risk, low-ceiling behaviour.');
+}
+
+restartBtn.addEventListener('click', restartGame);
+tipBtn.addEventListener('click', randomTip);
+cramBtn.addEventListener('click', emergencyCram);
+
+restartGame();
+</script>
+</body>
+</html>
